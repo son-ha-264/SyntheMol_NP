@@ -37,6 +37,7 @@ from synthemol.generate.utils import parse_comparator_string, save_generated_mol
 
 
 def generate(
+    nn_model: Literal["t5", "retroformer"],
     search_type: Literal["mcts", "rl"],
     save_dir: Path,
     score_types: list[SCORE_TYPES],
@@ -73,7 +74,7 @@ def generate(
     rng_seed: int = 0,
     no_building_block_diversity: bool = False,
     store_nodes: bool = False,
-    save_frequency: int = 1000,
+    save_frequency: int = 200,
     verbose: bool = False,
     replicate_mcts: bool = False,
     replicate_rl: bool = False,
@@ -533,6 +534,7 @@ def generate(
     # Set up Generator
     print("Setting up generator...")
     generator = Generator(
+        nn_model=nn_model,
         search_type=search_type,
         chemical_space_to_building_block_smiles_to_id=chemical_space_to_building_block_smiles_to_id,
         max_reactions=max_reactions,

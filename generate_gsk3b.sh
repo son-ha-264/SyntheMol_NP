@@ -3,7 +3,7 @@ synthemol \
     --chemical_spaces real \
     --building_blocks_score_columns activity \
     --save_dir generations/chemprop_gsk3b_witht5_2 \
-    --n_rollout 2000 \
+    --n_rollout 1000 \
     --search_type rl \
     --rl_model_type chemprop \
     --rl_model_fingerprint_type rdkit \

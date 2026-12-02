@@ -21,7 +21,7 @@ from synthemol.generate.scorer import MoleculeScorer
 from synthemol.generate.rl_models import RLModel
 from synthemol.reactions import Reaction
 from synthemol.utils import random_choice
-from synthemol.nn_reaction import rxnt5
+from synthemol.nn_reaction import rxnt5, rxnretroformer
 
 from synthemol.constants import (
     T5_REACTION_MODEL_PATH,
@@ -29,7 +29,8 @@ from synthemol.constants import (
     TOPK,
     NUM_BEAMS,
     FILTERED_K,
-    FILTERED_LAMBDA
+    FILTERED_LAMBDA,
+    RETROFORMER_MODEL_PATH
 )
 
 
@@ -41,6 +42,7 @@ class Generator:
 
     def __init__(
         self,
+        nn_model: Literal["t5", "retroformer"],
         search_type: Literal["mcts", "rl"],
         chemical_space_to_building_block_smiles_to_id: dict[str, dict[str, str]],
         max_reactions: int,
@@ -133,7 +135,10 @@ class Generator:
         self.log_path = log_path
 
         # Load forward product prediction model
-        self.t5_model = rxnt5(device=T5_DEVICE, path_t5=T5_REACTION_MODEL_PATH, k=FILTERED_K, lam=FILTERED_LAMBDA)
+        if nn_model == "t5":
+            self.nn_model = rxnt5(device=T5_DEVICE, model_path=T5_REACTION_MODEL_PATH, k=FILTERED_K, lam=FILTERED_LAMBDA, topk=TOPK, num_beams=NUM_BEAMS)
+        elif nn_model == "retroformer":
+            self.nn_model = rxnretroformer(model_path=RETROFORMER_MODEL_PATH, k=FILTERED_K, lam=FILTERED_LAMBDA, topk=TOPK, num_beams=NUM_BEAMS)
 
         # Set up list of rollout stats
         self.rollout_stats_record: list[dict[str, Any]] = []
@@ -346,7 +351,7 @@ class Generator:
         if len(node.molecules) == 0:
             pass
         else:
-            products_from_t5 = self.t5_model.forward_prediction(smis=['.'.join(list(node.molecules))], products_from_smarts=list(product_set), topk=TOPK, num_beams=NUM_BEAMS)
+            products_from_t5 = self.nn_model.forward_prediction(smis=['.'.join(list(node.molecules))], products_from_smarts=list(product_set))
             products_from_t5 = products_from_t5[0] # The function returns a list in a list [[results]], we just remove the outer list
             #product_set |= set(products_from_t5)
 

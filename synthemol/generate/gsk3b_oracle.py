@@ -15,27 +15,6 @@ data (Jin et al., "Multi-Objective Molecule Generation using Interpretable
 Substructures"). It takes a Morgan/ECFP fingerprint (radius 2, 2048 bits) and
 returns P(active), a float in [0, 1].
 
-Why there is no scikit-learn import here
-----------------------------------------
-TDC's checkpoint was pickled with scikit-learn ~1.0-1.2. scikit-learn 1.3
-added a `missing_go_to_left` field to the decision-tree node dtype, so every
-later version refuses to unpickle it:
-
-    ValueError: node array from the pickle has an incompatible dtype
-
-Rather than pin you to a four-year-old scikit-learn, this module reads the
-pickled forest directly (thresholds, child pointers and leaf values are just
-numpy arrays) and runs the tree traversal itself. Verified to reproduce
-scikit-learn's `predict_proba` exactly -- 0.0 absolute difference -- on
-forests pickled by both 1.2.2 and 1.9.1.
-
-A side benefit: unpickling goes through a restricted Unpickler that only
-allows numpy array reconstruction and turns every sklearn global into an
-inert stub, so a tampered checkpoint cannot execute arbitrary code the way
-plain `pickle.load` would.
-
-Dependencies: rdkit, numpy. That's it -- no PyTDC, no scikit-learn, no requests.
-
 Usage
 -----
     from gsk3b_oracle import gsk3b

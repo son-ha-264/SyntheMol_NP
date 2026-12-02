@@ -20,6 +20,8 @@ from synthemol.models import (
 )
 from synthemol.docking_oracle.hsp90_oracle import make_oracle
 from synthemol.generate.gsk3b_oracle import gsk3b
+from synthemol.generate.drd2_oracle import drd2
+from synthemol.generate.jnk3_oracle import jnk3
 import sys, os
 from rdkit.Chem import RDConfig
 sys.path.append(os.path.join(RDConfig.RDContribDir, 'NP_Score'))
@@ -65,7 +67,33 @@ class GSK3BScorer(Scorer):
         :param smiles: A SMILES string.
         return: The score of the molecule.
         """
-        return gsk3b(smiles)    
+        return gsk3b(smiles)   
+
+
+class JNK3Scorer(Scorer):
+    """Scores molecules using c-Jun N-terminal Kinase 3 Oracle."""
+    def __init__(self):
+        self.score = jnk3
+        
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return jnk3(smiles)   
+
+
+class DRD2Scorer(Scorer):
+    """Scores molecules using Dopamine Receptor D2 Oracle."""
+    def __init__(self):
+        self.score = drd2
+        
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return drd2(smiles)       
 
     
 class HSP90Scorer(Scorer):
@@ -393,6 +421,33 @@ def create_scorer(
             raise ValueError("gsk3b does not use fingerprints.")
 
         scorer = GSK3BScorer()
+
+    elif score_type == "gsk3b":
+        if model_path is not None:
+            raise ValueError("gsk3b does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("gsk3b does not use fingerprints.")
+
+        scorer = GSK3BScorer()
+
+    elif score_type == "jnk3":
+        if model_path is not None:
+            raise ValueError("jnk3 does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("jnk3 does not use fingerprints.")
+
+        scorer = JNK3Scorer()
+
+    elif score_type == "drd2":
+        if model_path is not None:
+            raise ValueError("drd2 does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("drd2 does not use fingerprints.")
+
+        scorer = DRD2Scorer()
 
     else:
         raise ValueError(f"Score type {score_type} is not supported.")

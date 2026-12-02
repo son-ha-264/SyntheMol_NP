@@ -14,15 +14,17 @@ RDLogger.DisableLog("rdApp.*")
 _GEN = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
 
 class rxnt5():
-    def __init__(self, device, path_t5, k, lam):
-        self.tokenizer = AutoTokenizer.from_pretrained(path_t5, trust_remote_code=True)
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(path_t5, trust_remote_code=True).to(device).eval()
+    def __init__(self, device, model_path, k, lam, topk, num_beams):
+        self.tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_path, trust_remote_code=True).to(device).eval()
         self.device = device
         self.k = k
         self.lam = lam
-        self.path_t5 = path_t5
+        self.model_path = model_path
+        self.topk = topk
+        self.num_beams = num_beams
 
-    def forward_prediction(self, smis, products_from_smarts:List[List[str]]=None, topk=10, num_beams=10):
+    def forward_prediction(self, smis, products_from_smarts:List[List[str]]=None):
         """Run ReactionT5 model to retrieve products"""
         assert type(smis) == list
         assert type(smis[0]) == str
@@ -32,12 +34,12 @@ class rxnt5():
         inp = inp.to(self.device)
 
         with torch.no_grad():
-            output = self.model.generate(**inp, num_beams=num_beams, num_return_sequences=num_beams, return_dict_in_generate=True, output_scores=True)
-        products_list = [self.tokenizer.decode(output['sequences'][i], skip_special_tokens=True).replace(' ', '').rstrip('.') for i in range(len(smis)*topk)] 
-        products_list = [products_list[i:i+topk] for i in range(0, len(products_list), topk)]
+            output = self.model.generate(**inp, num_beams=self.num_beams, num_return_sequences=self.num_beams, return_dict_in_generate=True, output_scores=True)
+        products_list = [self.tokenizer.decode(output['sequences'][i], skip_special_tokens=True).replace(' ', '').rstrip('.') for i in range(len(smis)*self.topk)] 
+        products_list = [products_list[i:i+self.topk] for i in range(0, len(products_list), self.topk)]
         sequence_scores_list = output.sequences_scores.tolist()
-        sequence_scores_list = [output.sequences_scores[i] for i in range(len(smis)*topk)] 
-        sequence_scores_list = [sequence_scores_list[i:i+topk] for i in range(0, len(sequence_scores_list), topk)]
+        sequence_scores_list = [output.sequences_scores[i] for i in range(len(smis)*self.topk)] 
+        sequence_scores_list = [sequence_scores_list[i:i+self.topk] for i in range(0, len(sequence_scores_list), self.topk)]
 
         #products_list = self._remove_similar_stereo_and_invalid(products_list)
         #topk_products_list = [products_list[i*topk:(i+1)*topk] for i in range(len(smis))]
