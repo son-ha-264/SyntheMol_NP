@@ -34,7 +34,7 @@ class DockingVina(object):
             self.box_size = (22.032,19.211,14.106)
         self.vina_program = os.path.join(dirname, 'qvina02')
         self.receptor_file = os.path.join(dirname, f'{target}.pdbqt')
-        self.exhaustiveness = 1
+        self.exhaustiveness = 8
         self.num_sub_proc = 10
         self.num_cpu_dock = 5
         self.num_modes = 10
@@ -203,10 +203,11 @@ class DockingVina(object):
             #print(f'{self.temp_dir} removed')
 
 
-def reward_vina(smis, predictor):
+def reward_vina(smis, predictor, midpoint=8.0, temperature=1.5):
     reward = - np.array(predictor.predict(smis))
     reward = np.clip(reward, 0, None)
-    return reward
+    #return reward
+    return 1.0 / (1.0 + np.exp((midpoint-reward) / temperature))
 
 
 if __name__ == '__main__':
@@ -217,5 +218,14 @@ if __name__ == '__main__':
         'C#CCCN=C=S',
         'COCC(C)C=O',
         'COCC(C)C(C)N',
+        'C[C@H](CCC(=O)N[C@@H]1CC[C@@H]2CCC[C@H]1O2)[C@H]1CC[C@H]2[C@@H]3[C@H](O)C[C@@H]4C[C@H](O)CC[C@]4(C)[C@H]3C[C@H](O)[C@]12C',
+        'COC[C@H]1CCCN1C(=O)CC[C@@H](C)[C@H]1CC[C@H]2[C@@H]3[C@H](O)C[C@@H]4C[C@H](OCOC5CCC5)CC[C@]4(C)[C@H]3C[C@H](Oc3ccc(CBr)nc3C)[C@]12C',
+        'COC(=O)[C@@H]1CC[C@]1(C)C(=O)NC1C(C)(C)C(OC)C1(C)C',
+        'CNC(=O)CCN(C)CCC(N)=O',
+        'C=C(CCl)O[C@@H]1C[C@@H]2C[C@H](O)CC[C@]2(C)[C@H]2C[C@H](O)[C@]3(C)[C@@H]([C@H](C)CCC(=O)N(CC45CC(CO4)C5)C(CC)CO)CC[C@H]3[C@H]12',
+        'CNC(=O)C1CCCN1C(=O)CNC(=O)C1(NC(=O)NC(=O)N(Cc2ccc(Nc3cc(C(F)(F)F)ccn3)cc2)C(=O)C(=O)NC(CN2CCN(C)CC2)c2ccccc2)CCCCC1',
+        'CN(C(=O)C1CCCN1)C(=O)N(c1ccc(CNC(=O)N(C(=O)C(N)=O)c2nc(C3CC3)cs2)cc1)c1cc(C(F)(F)F)ccn1',
+        'CC1(C)CCC(CNc2cc(C#N)cnn2)NC1',
+        'C=CCOc1cncc(-c2cc(C=C(C)CCC(=O)OC)cc3[nH]c(=O)oc23)c1'
     ]
     print(reward_vina(smis, predictor))

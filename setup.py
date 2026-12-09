@@ -53,7 +53,8 @@ setup(
         "meeko",
         "vina",
         "gemmi",
-        "easydict"
+        "easydict",
+        "openbabel",
     ],
     python_requires=">=3.10",
     classifiers=[

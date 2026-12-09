@@ -19,6 +19,7 @@ from synthemol.models import (
     sklearn_predict_on_molecule_ensemble,
 )
 from synthemol.docking_oracle.hsp90_oracle import make_oracle
+from synthemol.docking_oracle.docking import DockingVina, reward_vina
 from synthemol.generate.gsk3b_oracle import gsk3b
 from synthemol.generate.drd2_oracle import drd2
 from synthemol.generate.jnk3_oracle import jnk3
@@ -26,6 +27,7 @@ import sys, os
 from rdkit.Chem import RDConfig
 sys.path.append(os.path.join(RDConfig.RDContribDir, 'NP_Score'))
 import npscorer
+
 
 class Scorer(ABC):
     """Base class for scoring molecules."""
@@ -110,6 +112,76 @@ class HSP90Scorer(Scorer):
         :return: The score of the molecule.
         """
         return self.oracle([smiles])[0]
+
+
+class DockingScorerFA7(Scorer):
+    """Scores molecules using Vina Docking on FA7 Oracle."""
+
+    def __init__(self):
+        self.predictor = DockingVina('fa7')
+
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return reward_vina([smiles], self.predictor)[0]
+
+
+class DockingScorerPARP1(Scorer):
+    """Scores molecules using Vina Docking on PARP1 Oracle."""
+
+    def __init__(self):
+        self.predictor = DockingVina('parp1')
+
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return reward_vina([smiles], self.predictor)[0]
+
+
+class DockingScorer5HT1B(Scorer):
+    """Scores molecules using Vina Docking on 5HT1B Oracle."""
+
+    def __init__(self):
+        self.predictor = DockingVina('5ht1b')
+
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return reward_vina([smiles], self.predictor)[0]
+
+
+class DockingScorerJAK2(Scorer):
+    """Scores molecules using Vina Docking on JAK2 Oracle."""
+
+    def __init__(self):
+        self.predictor = DockingVina('jak2')
+
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return reward_vina([smiles], self.predictor)[0]
+
+
+class DockingScorerBRAF(Scorer):
+    """Scores molecules using Vina Docking on BRAF Oracle."""
+
+    def __init__(self):
+        self.predictor = DockingVina('braf')
+
+    def __call__(self, smiles: str) -> float:
+        """
+        :param smiles: A SMILES string.
+        return: The score of the molecule.
+        """
+        return reward_vina([smiles], self.predictor)[0]
 
     
 class QEDScorer(Scorer):
@@ -448,6 +520,51 @@ def create_scorer(
             raise ValueError("drd2 does not use fingerprints.")
 
         scorer = DRD2Scorer()
+
+    elif score_type == "docking_fa7":
+        if model_path is not None:
+            raise ValueError("fa7 does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("fa7 does not use fingerprints.")
+
+        scorer = DockingScorerFA7()
+
+    elif score_type == "docking_parp1":
+        if model_path is not None:
+            raise ValueError("parp1 does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("parp1 does not use fingerprints.")
+
+        scorer = DockingScorerPARP1()
+
+    elif score_type == "docking_5ht1b":
+        if model_path is not None:
+            raise ValueError("5ht1b does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("5ht1b does not use fingerprints.")
+
+        scorer = DockingScorer5HT1B()
+
+    elif score_type == "docking_jak2":
+        if model_path is not None:
+            raise ValueError("jak2 does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("jak2 does not use fingerprints.")
+
+        scorer = DockingScorerJAK2()
+
+    elif score_type == "docking_braf":
+        if model_path is not None:
+            raise ValueError("braf does not use a model path.")
+
+        if fingerprint_type is not None:
+            raise ValueError("braf does not use fingerprints.")
+
+        scorer = DockingScorerBRAF()
 
     else:
         raise ValueError(f"Score type {score_type} is not supported.")
