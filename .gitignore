@@ -149,3 +149,4 @@ wandb
 /analysis
 /*.json
 /oracle
+/synthemol/docking_oracle/tmp
