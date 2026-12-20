@@ -55,6 +55,7 @@ setup(
         "gemmi",
         "easydict",
         "openbabel",
+        "more_itertools"
     ],
     python_requires=">=3.10",
     classifiers=[

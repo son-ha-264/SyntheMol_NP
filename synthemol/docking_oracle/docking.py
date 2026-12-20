@@ -34,7 +34,7 @@ class DockingVina(object):
             self.box_size = (22.032,19.211,14.106)
         self.vina_program = os.path.join(dirname, 'qvina02')
         self.receptor_file = os.path.join(dirname, f'{target}.pdbqt')
-        self.exhaustiveness = 8
+        self.exhaustiveness = 4
         self.num_sub_proc = 10
         self.num_cpu_dock = 5
         self.num_modes = 10
